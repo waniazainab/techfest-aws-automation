@@ -1,0 +1,32 @@
+- name: Deploy Tech Fest website
+  hosts: web
+  become: true
+  tasks:
+    - name: Refresh package list
+      apt:
+        update_cache: true
+        lock_timeout: 300
+      changed_when: false
+
+    - name: Upgrade packages
+      apt:
+        upgrade: yes
+        lock_timeout: 300
+
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+        lock_timeout: 300
+
+    - name: Copy web page
+      template:
+        src: index.html.j2
+        dest: /var/www/html/index.html
+        mode: "0644"
+
+    - name: Start and enable Nginx
+      service:
+        name: nginx
+        state: started
+        enabled: true
